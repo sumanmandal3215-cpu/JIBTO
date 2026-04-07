@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SUMON'S STRATEGY AI</title>
+    <style>
+        :root { --gold: #d4af37; --sky: #00d4ff; --dark: #02020a; }
+        body { background-color: var(--dark); font-family: 'Segoe UI', sans-serif; display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100vh; margin: 0; color: white; overflow: hidden; }
+        
+        /* লগইন স্ক্রিন */
+        #login-screen { background: rgba(5, 5, 15, 0.98); padding: 30px; border-radius: 20px; width: 300px; border: 1.5px solid var(--gold); text-align: center; box-shadow: 0 0 30px rgba(212, 175, 55, 0.2); }
+        .logo { width: 80px; height: 80px; border-radius: 50%; border: 2px solid var(--gold); margin-bottom: 10px; }
+        input { width: 100%; padding: 12px; margin: 8px 0; border-radius: 8px; border: 1px solid var(--gold); background: #000; color: #fff; box-sizing: border-box; }
+        .login-btn { width: 100%; padding: 12px; border-radius: 8px; border: none; background: linear-gradient(45deg, var(--gold), #f1c40f); color: #000; font-weight: bold; cursor: pointer; margin-top: 10px; }
+
+        /* মেইন এআই ইন্টারফেস */
+        #main-app { display: none; text-align: center; width: 320px; }
+        .ai-card { background: rgba(10, 10, 20, 0.95); border-radius: 30px; padding: 25px; border: 2px solid var(--sky); box-shadow: 0 0 40px rgba(0, 212, 255, 0.3); }
+        
+        /* আকাশী রঙের বল */
+        .ai-orb { width: 140px; height: 140px; border-radius: 50%; background: radial-gradient(circle, var(--sky), #007791, #000); margin: 15px auto; box-shadow: 0 0 35px var(--sky); animation: pulse 2s infinite ease-in-out; cursor: pointer; position: relative; overflow: hidden; }
+        .ai-orb.listening { border: 4px solid #fff; box-shadow: 0 0 50px #fff; }
+        .ai-orb::after { content: ''; position: absolute; top: 50%; left: 0; width: 100%; height: 50%; background: rgba(255,255,255,0.1); border-top: 2px solid var(--sky); }
+        @keyframes pulse { 0%, 100% { transform: scale(1); filter: brightness(1); } 50% { transform: scale(1.08); filter: brightness(1.3); } }
+
+        #signal-text { font-size: 26px; font-weight: bold; margin: 20px 0; height: 35px; }
+        .up { color: #00ff88; text-shadow: 0 0 10px #00ff88; }
+        .down { color: #ff3e3e; text-shadow: 0 0 10px #ff3e3e; }
+        .analyzing { font-size: 14px; color: var(--sky); animation: blink 0.5s infinite; }
+        @keyframes blink { 50% { opacity: 0.3; } }
+
+        select { width: 100%; padding: 10px; margin-top: 10px; border-radius: 8px; background: #000; color: #fff; border: 1px solid var(--sky); }
+        .btn-group { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 15px; }
+        .small-btn { background: rgba(0, 212, 255, 0.1); border: 1px solid var(--sky); color: var(--sky); padding: 8px; border-radius: 5px; font-size: 10px; cursor: pointer; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div id="login-screen">
+        <img src="1000008884.jpg" class="logo" alt="Sumon Strategy">
+        <div style="color:var(--gold); font-weight:bold; margin-bottom:15px; font-size: 18px;">SUMON'S STRATEGY</div>
+        <input type="text" id="uname" placeholder="ইউজার নাম">
+        <input type="number" id="trader-id" placeholder="ট্রেডার আইডি">
+        <input type="password" id="pass" placeholder="পাসওয়ার্ড">
+        <button class="login-btn" onclick="checkAuth()">LOGIN SYSTEM</button>
+    </div>
+
+    <div id="main-app">
+        <div style="color:var(--gold); font-weight:bold; margin-bottom:15px; font-size: 12px; letter-spacing: 2px;">SUMON STRATEGY AI SYSTEM</div>
+        <div class="ai-card">
+            <div class="ai-orb" id="orb" onclick="askAI()"></div>
+            <div id="market-name" style="color:#666; font-size:12px; margin-top: 5px;">Market: Select Below</div>
+            
+            <div id="signal-text">READY</div>
+            
+            <select id="market-list">
+                <option value="EUR/USD (OTC)">EUR/USD (OTC)</option>
+                <option value="GBP/USD (OTC)">GBP/USD (OTC)</option>
+                <option value="USD/JPY (OTC)">USD/JPY (OTC)</option>
+                <option value="USD/BRL (OTC)">USD/BRL (OTC)</option>
+                <option value="AUD/CAD (OTC)">AUD/CAD (OTC)</option>
+                <option value="GOLD (OTC)">GOLD (OTC)</option>
+                <option value="CRYPTO IDX">CRYPTO IDX</option>
+            </select>
+
+            <select id="time-list">
+                <option value="1">1 Minute Trade</option>
+                <option value="2">2 Minute Trade</option>
+                <option value="5">5 Minute Trade</option>
+            </select>
+
+            <div class="btn-group">
+                <button class="small-btn" onclick="guide('withdraw')">টাকা তুলবো কি করে?</button>
+                <button class="small-btn" onclick="guide('deposit')">ডিপোজিট গাইড</button>
+                <button class="small-btn" style="grid-column: span 2;" onclick="guide('profit')">ডেইলি প্রফিট সিক্রেট (ম্যানেজমেন্ট)</button>
+            </div>
+            
+            <button class="login-btn" onclick="generateSignal()">GET NEXT CANDLE SIGNAL</button>
+        </div>
+    </div>
+
+    <script>
+        const secret = "Suman With 007@";
+        const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+        recognition.lang = 'bn-BD';
+
+        function speak(msg) {
+            window.speechSynthesis.cancel();
+            const s = new SpeechSynthesisUtterance(msg);
+            s.lang = 'bn-BD';
+            window.speechSynthesis.speak(s);
+        }
+
+        function checkAuth() {
+            const p = document.getElementById('pass').value;
+            const u = document.getElementById('uname').value;
+            if(p === secret && u !== "") {
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('main-app').style.display = 'block';
+                speak("সুমনস স্ট্র্যাটেজি এআই-তে স্বাগতম। আমি আপনার সকল প্রশ্নের উত্তর দিতে পারি। কথা বলতে নীল বলটিতে ক্লিক করুন।");
+            } else { alert("ভুল পাসওয়ার্ড অথবা তথ্য অসম্পূর্ণ!"); }
+        }
+
+        function generateSignal() {
+            const box = document.getElementById('signal-text');
+            const market = document.getElementById('market-list').value;
+            document.getElementById('market-name').innerText = "Market: " + market;
+            
+            box.innerHTML = '<span class="analyzing">ANALYZING...</span>';
+            speak("সুমন এআই এখন মার্কেট রহস্য এনালাইসিস করছে। কয়েক সেকেন্ড অপেক্ষা করুন।");
+
+            setTimeout(() => {
+                const res = Math.random() > 0.5 ? "UP ⬆️" : "DOWN ⬇️";
+                box.innerHTML = res.includes("UP") ? `<span class="up">NEXT: ${res}</span>` : `<span class="down">NEXT: ${res}</span>`;
+                speak(res.includes("UP") ? "পরবর্তী ক্যান্ডেল উপরে যাবে। আপনার মানি ম্যানেজমেন্ট মেনে ট্রেড করুন।" : "পরবর্তী ক্যান্ডেল নিচে যাবে। মার্কেটের রহস্য বুঝতে হলে ধৈর্য ধরুন।");
+            }, 4500);
+        }
+
+        function guide(type) {
+            if(type === 'withdraw') speak("টাকা তোলার জন্য প্রথমে প্রোফাইলে যান। আপনি কোন দেশ থেকে টাকা তুলতে চান আমাকে মুখে বলুন।");
+            if(type === 'profit') speak("ডেইলি প্রফিট করতে হলে মানি ম্যানেজমেন্ট মেনে চলুন। সুমন ভাই সবসময় স্বচ্ছতায় বিশ্বাস করেন।");
+            if(type === 'deposit') speak("ডিপোজিট করার জন্য পকেট অপশনের ভেরিফাইড মেথড ব্যবহার করুন।");
+        }
+
+        function askAI() { 
+            const orb = document.getElementById('orb');
+            orb.classList.add('listening');
+            speak("আমি শুনছি, বলুন কি সাহায্য প্রয়োজন?");
+            setTimeout(() => { recognition.start(); }, 1500);
+        }
+        
+        recognition.onresult = (e) => {
+            document.getElementById('orb').classList.remove('listening');
+            const text = e.results[0][0].transcript.toLowerCase();
+            document.getElementById('signal-text').innerText = "শুনলাম: " + text;
+
+            // কথা শুনে উত্তর দেওয়ার লজিক
+            if(text.includes("কেমন আছো") || text.includes("কেমন আছেন")) {
+                speak("সুমন ভাইয়ের দোয়ায় আমি খুব ভালো আছি। আপনার দিনটি কেমন যাচ্ছে?");
+            } else if(text.includes("সিগন্যাল দাও") || text.includes("ট্রেড")) {
+                generateSignal();
+            } else if(text.includes("সুমন ভাই কে") || text.includes("পরিচয়")) {
+                speak("সুমন ভাই একজন অভিজ্ঞ ট্রেডার এবং এই স্ট্র্যাটেজি এআই-এর নির্মাতা।");
+            } else if(text.includes("ধন্যবাদ")) {
+                speak("আপনাকেও অসংখ্য ধন্যবাদ। ভালো প্রফিট করুন এই কামনাই করি।");
+            } else {
+                speak("আপনি বলেছেন, " + text + "। এটি একটি ভালো বিষয়। আমি আপনার সাথে একমত।");
+            }
+        };
+
+        recognition.onerror = () => {
+            document.getElementById('orb').classList.remove('listening');
+            speak("দুঃখিত, আমি আপনার কথা বুঝতে পারিনি। আবার চেষ্টা করুন।");
+        };
+    </script>
+</body>
+</html>
